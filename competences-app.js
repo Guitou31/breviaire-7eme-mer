@@ -21,8 +21,15 @@
     competences: filteredCompetences,
   };
 
+  // Même normalisation que cross-modal.js : accents, ligatures (œ, æ) et
+  // apostrophes typographiques (’ ‘ ʼ) sont neutralisés, pour que la recherche
+  // « l'arme » ou « coeur » trouve aussi « l’arme » et « cœur ».
   function normalize(s) {
-    return (s || "").toString().normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    return (s || "").toString()
+      .replace(/\u0153/g, "oe").replace(/\u0152/g, "OE")
+      .replace(/\u00e6/g, "ae").replace(/\u00c6/g, "AE")
+      .replace(/[\u2018\u2019\u02bc\u0060]/g, "'")
+      .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   }
   function el(tag, attrs, children) {
     const e = document.createElement(tag);

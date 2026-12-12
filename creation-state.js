@@ -39,15 +39,22 @@
     pp_competences: 0,
   };
 
+  // Copie PROFONDE des valeurs par défaut : les listes ([]) ne doivent jamais
+  // être partagées entre deux états, sinon un push() dans l'une modifierait
+  // DEFAULT_STATE lui-même (choix « fantômes » après une réinitialisation).
+  function defaults() {
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return Object.assign({}, DEFAULT_STATE);
+      if (!raw) return defaults();
       const obj = JSON.parse(raw);
-      return Object.assign({}, DEFAULT_STATE, obj);
+      return Object.assign(defaults(), obj);
     } catch (e) {
       console.warn("CreationState.load : impossible de lire le state", e);
-      return Object.assign({}, DEFAULT_STATE);
+      return defaults();
     }
   }
 
@@ -472,7 +479,7 @@
     // Notifie les autres composants (pp-bar globale, boutons d'ajout, etc.)
     // pour qu'ils se mettent à jour / se cachent.
     window.dispatchEvent(new CustomEvent("creation-state-changed",
-      { detail: Object.assign({}, DEFAULT_STATE) }));
+      { detail: defaults() }));
   }
 
   function markStarted() {
@@ -526,6 +533,25 @@
     return total;
   }
 
+  // Abonne `fn` aux changements d'état tant que `node` est affiché. Dès que
+  // le nœud a quitté le document (fiche fermée / re-rendue), l'écouteur se
+  // retire tout seul : sans cela, chaque fiche ouverte laissait un écouteur
+  // (et son DOM) en mémoire jusqu'au rechargement de la page.
+  // Le nœud doit être inséré dans la page par l'appelant dans la foulée :
+  // on ne tolère « pas encore inséré » que pendant le tour de boucle courant.
+  function onChangeWhileConnected(node, fn) {
+    let insertionEnCours = true;
+    setTimeout(() => { insertionEnCours = false; }, 0);
+    function handler(ev) {
+      if (!node.isConnected && !insertionEnCours) {
+        window.removeEventListener("creation-state-changed", handler);
+        return;
+      }
+      fn(ev);
+    }
+    window.addEventListener("creation-state-changed", handler);
+  }
+
   // ===== Helper UI : bouton "Ajouter à ma création" =====
   // Crée et renvoie un <button> dont l'apparence et le texte se mettent à jour.
   // categorie = "metiers_choisis" | "entrainements_choisis" | "ecoles_choisies"
@@ -547,7 +573,7 @@
       refresh();
     });
     // Réagit aux changements externes (ex: reset depuis la page création)
-    window.addEventListener("creation-state-changed", refresh);
+    onChangeWhileConnected(btn, refresh);
     refresh();
     return btn;
   }
@@ -570,6 +596,7 @@
     isStarted,
     calculerPP,
     buildToggleButton,
+    onChangeWhileConnected,
     // Compétences
     getMesCompetencesSets,
     getRangsOfferts,

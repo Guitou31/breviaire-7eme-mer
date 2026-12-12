@@ -403,6 +403,18 @@
     { label: "Portrait", w: 3, h: 4 }
   ];
 
+  // Un PNG sans transparence pèse 5 à 10 fois plus qu'un JPEG pour un rendu
+  // identique (portraits de 2 Mo au lieu de 200 Ko). On ne garde donc le PNG
+  // que si l'image a réellement des pixels transparents ; dans le doute
+  // (lecture du canevas impossible), on conserve le PNG.
+  function canvasHasAlpha(c) {
+    try {
+      var d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+      for (var i = 3; i < d.length; i += 4) if (d[i] < 250) return true;
+      return false;
+    } catch (e) { return true; }
+  }
+
   function openCropper(file) {
     return new Promise(function (resolve) {
       var url = URL.createObjectURL(file);
@@ -515,7 +527,7 @@
           var oc = document.createElement("canvas");
           oc.width = outW; oc.height = outH;
           oc.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
-          var isPng = /png/i.test(file.type) || /\.png$/i.test(file.name || "");
+          var isPng = (/png/i.test(file.type) || /\.png$/i.test(file.name || "")) && canvasHasAlpha(oc);
           oc.toBlob(function (blob) {
             if (!blob) { finish(file); return; }
             finish(new File([blob], "recadree." + (isPng ? "png" : "jpg"),
@@ -546,7 +558,8 @@
     var rm = el("button", "j-btn-ghost", "Retirer"); rm.type = "button";
     controls.appendChild(pick); controls.appendChild(crop); controls.appendChild(rm);
 
-    // Réduit l'image ENTIÈRE si très grande (max 1600 px de large) avant envoi.
+    // Allège l'image ENTIÈRE avant envoi : réduite à 1600 px de large si elle
+    // est plus grande, et convertie en JPEG si c'est un PNG sans transparence.
     function downscaleImage(file) {
       return new Promise(function (resolve) {
         var url = URL.createObjectURL(file);
@@ -554,15 +567,23 @@
         img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
         img.onload = function () {
           var iw = img.naturalWidth, ih = img.naturalHeight;
-          if (iw <= 1600) { URL.revokeObjectURL(url); resolve(file); return; }
+          var srcPng = /png/i.test(file.type);
+          var tropGrande = iw > 1600;
+          // Déjà assez petite et pas un PNG à alléger : on l'envoie telle quelle.
+          if (!tropGrande && !srcPng) { URL.revokeObjectURL(url); resolve(file); return; }
           var c = document.createElement("canvas");
-          c.width = 1600; c.height = Math.round(ih * 1600 / iw);
+          c.width = tropGrande ? 1600 : iw;
+          c.height = Math.round(ih * c.width / iw);
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          var isPng = /png/i.test(file.type);
+          var isPng = srcPng && canvasHasAlpha(c);
+          // PNG réellement transparent et déjà petit : l'original est le meilleur choix.
+          if (isPng && !tropGrande) { URL.revokeObjectURL(url); resolve(file); return; }
           c.toBlob(function (b) {
             URL.revokeObjectURL(url);
-            resolve(b ? new File([b], "image." + (isPng ? "png" : "jpg"),
-              { type: isPng ? "image/png" : "image/jpeg" }) : file);
+            var out = b ? new File([b], "image." + (isPng ? "png" : "jpg"),
+              { type: isPng ? "image/png" : "image/jpeg" }) : file;
+            // Sans réduction de taille, on ne garde la conversion que si elle allège.
+            resolve(!tropGrande && out.size >= file.size ? file : out);
           }, isPng ? "image/png" : "image/jpeg", 0.9);
         };
         img.src = url;

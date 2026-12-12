@@ -65,6 +65,18 @@
     return HEADER + "window.JOURNAL_DB = " + JSON.stringify(dbObj, null, 2) + ";\n";
   }
 
+  // L'API « Contents » ne renvoie le contenu d'un fichier que jusqu'à 1 Mo :
+  // au-delà, `content` est vide (encoding "none"). On relit alors le fichier
+  // par l'API « Git Blobs », qui accepte jusqu'à 100 Mo. Sans ce repli, toute
+  // sauvegarde échouerait le jour où journal-data.js dépasse 1 Mo.
+  function fetchBlobText(sha) {
+    return fetch(api("git/blobs/" + sha), { headers: headers() }).then(function (res) {
+      if (res.status === 401) throw new Error("Jeton refusé (401). Vérifie le jeton GitHub.");
+      if (!res.ok) throw new Error("GitHub GET (blob) a échoué (" + res.status + ").");
+      return res.json();
+    }).then(function (b) { return b64decode(b.content || ""); });
+  }
+
   function getFile() {
     var c = getConfig();
     return fetch(api("contents/" + PATH) + "?ref=" + encodeURIComponent(c.branch), { headers: headers() })
@@ -73,7 +85,9 @@
         if (res.status === 401) throw new Error("Jeton refusé (401). Vérifie le jeton GitHub.");
         if (!res.ok) throw new Error("GitHub GET a échoué (" + res.status + ").");
         return res.json().then(function (j) {
-          return { sha: j.sha, db: parseDbFile(b64decode(j.content)) };
+          var inline = j.encoding === "base64" && j.content;
+          var text = inline ? Promise.resolve(b64decode(j.content)) : fetchBlobText(j.sha);
+          return text.then(function (t) { return { sha: j.sha, db: parseDbFile(t) }; });
         });
       });
   }
@@ -205,9 +219,12 @@
   function deleteArticle(rubrique, id, change) {
     return getFile().then(function (cur) {
       var db = cur.db || emptyDb();
-      var list = (db.articles && db.articles[rubrique]) || [];
+      if (!db.articles) db.articles = emptyDb().articles;
+      if (!db.changes) db.changes = [];
+      var list = db.articles[rubrique] || [];
       db.articles[rubrique] = list.filter(function (a) { return a.id !== id; });
       if (change) db.changes.unshift(change);
+      if (db.changes.length > 500) db.changes = db.changes.slice(0, 500);
       db.rev = Date.now();
       var text = serializeDbFile(db);
       var msg = "Journal: " + (change ? change.action + " " + change.target : "suppr") + " (" + rubrique + ")";

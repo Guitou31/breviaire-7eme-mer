@@ -45,6 +45,12 @@
   function slugify(s) {
     return normalize(s).replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   }
+  // Écoles classifiées (redacted) : leur vrai nom ne doit jamais apparaître
+  // dans l'URL. Elles s'ouvrent et se partagent via un slug neutre.
+  const REDACTED_SLUG = "classifiee";
+  function slugOf(item) {
+    return item && item.redacted ? REDACTED_SLUG : slugify(item && item.nom);
+  }
   function el(tag, attrs, children) {
     const e = document.createElement(tag);
     if (attrs) {
@@ -91,23 +97,38 @@
       target: "Connaissance des routes (nation à préciser)" },
   ];
 
+  // Index « nom normalisé → item », construit une seule fois par liste :
+  // évite de re-normaliser toute la base à chaque lien affiché.
+  // (En cas d'homonymes, le premier de la liste gagne, comme avec find().)
+  const _indexParListe = new WeakMap();
+  function parNom(liste, nom) {
+    let idx = _indexParListe.get(liste);
+    if (!idx) {
+      idx = new Map();
+      for (const it of liste) {
+        const k = normalize(it.nom);
+        if (!idx.has(k)) idx.set(k, it);
+      }
+      _indexParListe.set(liste, idx);
+    }
+    return idx.get(normalize(nom)) || null;
+  }
+
   function findCompetence(nom) {
     const data = window.COMPETENCES_DATA;
     if (!data) return null;
     const k = normalize(nom);
-    let found = data.competences.find(c => normalize(c.nom) === k);
+    let found = parNom(data.competences, nom);
     if (found) return found;
     // Alias court → canonique
     if (COMPETENCE_ALIASES[k]) {
-      const target = normalize(COMPETENCE_ALIASES[k]);
-      found = data.competences.find(c => normalize(c.nom) === target);
+      found = parNom(data.competences, COMPETENCE_ALIASES[k]);
       if (found) return found;
     }
     // Patterns (Recharger (X) → canonique)
     for (const a of COMPETENCE_PATTERN_ALIASES) {
       if (a.pattern.test(k)) {
-        const target = normalize(a.target);
-        found = data.competences.find(c => normalize(c.nom) === target);
+        found = parNom(data.competences, a.target);
         if (found) return found;
       }
     }
@@ -115,7 +136,7 @@
     const sansParen = nom.replace(/\s*\([^)]*\)\s*$/, "").trim();
     if (sansParen !== nom) {
       const k2 = normalize(sansParen);
-      found = data.competences.find(c => normalize(c.nom) === k2);
+      found = parNom(data.competences, sansParen);
       if (found) return found;
       found = data.competences.find(c => normalize(c.nom).startsWith(k2 + " ("));
       if (found) return found;
@@ -125,35 +146,32 @@
   function findMetier(nom) {
     const data = window.METIERS_DATA;
     if (!data) return null;
-    const k = normalize(nom);
-    return data.metiers.find(m => normalize(m.nom) === k) || null;
+    return parNom(data.metiers, nom);
   }
   function findEntrainement(nom) {
     const data = window.ENTRAINEMENTS_DATA;
     if (!data) return null;
-    const k = normalize(nom);
-    return data.entrainements.find(e => normalize(e.nom) === k) || null;
+    return parNom(data.entrainements, nom);
   }
   function findEcole(nom) {
     const data = window.ECOLES_DATA;
     if (!data) return null;
-    const k = normalize(nom);
-    return data.ecoles.find(e => normalize(e.nom) === k) || null;
+    return parNom(data.ecoles, nom);
   }
   function findEcoleCombat(nom) {
     const data = window.ECOLES_COMBAT_DATA;
     if (!data) return null;
-    const k = normalize(nom);
-    return data.ecoles.find(e => normalize(e.nom) === k) || null;
+    return parNom(data.ecoles, nom);
   }
   // Cherche dans Spadassin puis Combat (avec alias de fautes de saisie docx).
   // Retourne { type: 'ecole' | 'ecole_combat', ecole } ou null.
   function findEcoleAny(nom) {
     const aliased = ECOLE_NAME_ALIASES[normalize(nom)] || nom;
+    // Une école classifiée n'est jamais proposée en lien (son nom fuirait).
     const e1 = findEcole(aliased);
-    if (e1) return { type: "ecole", ecole: e1 };
+    if (e1 && !e1.redacted) return { type: "ecole", ecole: e1 };
     const e2 = findEcoleCombat(aliased);
-    if (e2) return { type: "ecole_combat", ecole: e2 };
+    if (e2 && !e2.redacted) return { type: "ecole_combat", ecole: e2 };
     return null;
   }
   function findTechnique(nom) {
@@ -189,6 +207,34 @@
       (window.ECOLES_DATA.ecoles || []),
       ((window.ECOLES_COMBAT_DATA && window.ECOLES_COMBAT_DATA.ecoles) || []),
     ];
+    // 1) Retire toute mention d'une école classifiée des listes précalculées :
+    //    sans cela son nom s'afficherait en clair dans les fiches de techniques
+    //    et resterait trouvable par la recherche de la page Techniques.
+    const classifiees = new Set();
+    for (const ecoles of sources) {
+      for (const ec of ecoles) if (ec.redacted) classifiees.add(normalize(ec.nom));
+    }
+    if (classifiees.size > 0) {
+      for (const alias in ECOLE_NAME_ALIASES) {
+        if (classifiees.has(normalize(ECOLE_NAME_ALIASES[alias]))) classifiees.add(normalize(alias));
+      }
+      const visible = n => !classifiees.has(normalize(n));
+      for (const key in td) {
+        const t = td[key];
+        if (Array.isArray(t.ecoles_enseignant)) {
+          t.ecoles_enseignant = t.ecoles_enseignant.filter(visible);
+        }
+        const g = t.ecoles_enseignant_groupees;
+        if (g && typeof g === "object") {
+          for (const arme of Object.keys(g)) {
+            if (!Array.isArray(g[arme])) continue;
+            g[arme] = g[arme].filter(visible);
+            if (g[arme].length === 0) delete g[arme];
+          }
+        }
+      }
+    }
+    // 2) Complète les listes à partir des écoles (hors écoles classifiées).
     const touchees = new Set();
     for (const ecoles of sources) {
       for (const ec of ecoles) {
@@ -313,7 +359,7 @@
     if (!dialog) return;
     if (typeof dialog.close === "function") dialog.close();
     else dialog.removeAttribute("open");
-    history.replaceState(null, "", location.pathname);
+    history.replaceState(null, "", location.pathname + location.search);
   }
 
   function goBackModal() {
@@ -348,7 +394,7 @@
     else if (top.type === "ecole") renderEcole(item, container);
     else if (top.type === "ecole_combat") renderEcole(item, container);  // même renderer
     else if (top.type === "technique") renderTechnique(item, container);
-    history.replaceState(null, "", "#" + top.type + "/" + slugify(top.nom));
+    history.replaceState(null, "", "#" + top.type + "/" + slugOf(item));
     updateBackButtonVisibility();
   }
 
@@ -446,8 +492,11 @@
           "apparaît dans plusieurs de vos spécialités."),
       ]));
     }
-    // Réagit aux changements externes (ex: ajout d'un nouveau métier qui change le type_cout)
-    window.addEventListener("creation-state-changed", refresh);
+    // Réagit aux changements externes (ex: ajout d'un nouveau métier qui change
+    // le type_cout). L'écouteur se retire de lui-même quand la fiche est fermée.
+    const CS = window.CreationState;
+    if (CS.onChangeWhileConnected) CS.onChangeWhileConnected(wrapper, refresh);
+    else window.addEventListener("creation-state-changed", refresh);
     refresh();
     return wrapper;
   }
@@ -1189,9 +1238,9 @@
       } else if (type === "entrainement" && window.ENTRAINEMENTS_DATA) {
         item = window.ENTRAINEMENTS_DATA.entrainements.find(e => slugify(e.nom) === slug);
       } else if (type === "ecole" && window.ECOLES_DATA) {
-        item = window.ECOLES_DATA.ecoles.find(e => slugify(e.nom) === slug);
+        item = window.ECOLES_DATA.ecoles.find(e => slugOf(e) === slug);
       } else if (type === "ecole_combat" && window.ECOLES_COMBAT_DATA) {
-        item = window.ECOLES_COMBAT_DATA.ecoles.find(e => slugify(e.nom) === slug);
+        item = window.ECOLES_COMBAT_DATA.ecoles.find(e => slugOf(e) === slug);
       } else if (type === "technique" && window.ECOLES_DATA && window.ECOLES_DATA.techniques) {
         item = Object.values(window.ECOLES_DATA.techniques).find(t => slugify(t.nom) === slug);
       }
@@ -1213,7 +1262,7 @@
                      type === "ecole_combat" ? window.ECOLES_COMBAT_DATA?.ecoles :
                      type === "technique" ? Object.values(window.ECOLES_DATA?.techniques || {}) :
                      window.ECOLES_DATA?.ecoles;
-        const item = data?.find(x => slugify(x.nom) === hash);
+        const item = data?.find(x => slugOf(x) === hash);
         if (item) openItem(type, item, { resetStack: true });
       }
     }

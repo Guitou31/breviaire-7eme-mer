@@ -1,0 +1,8 @@
+# Illustrations de campagne, glyphes, cartes : sans valeur pour la carte du code
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.svg
+# Fiches React regroupees (bundles generes, 2-3 Mo chacune)
+*(intégrable).html

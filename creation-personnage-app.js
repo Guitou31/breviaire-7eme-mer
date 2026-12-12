@@ -51,7 +51,8 @@
     has_societe_secrete: false,
   };
 
-  const state = Object.assign({}, defaultState);
+  // Copie profonde : les listes par défaut ne sont jamais partagées avec l'état.
+  const state = JSON.parse(JSON.stringify(defaultState));
 
   function loadState() {
     try {
@@ -77,7 +78,11 @@
   }
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      // `_started` n'existe pas dans l'état local de cette page : sans le
+      // réécrire ici, chaque sauvegarde l'effaçait du stockage et la barre PP
+      // disparaissait des autres pages (Métiers, Écoles…) au premier choix fait.
+      localStorage.setItem(STORAGE_KEY,
+        JSON.stringify(Object.assign({}, state, { _started: true })));
     } catch (e) { /* quota plein, navigation privée… on ignore */ }
   }
   function resetState() {

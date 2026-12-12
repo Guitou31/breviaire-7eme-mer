@@ -18,8 +18,15 @@
     genres: new Set(),
   };
 
+  // Même normalisation que cross-modal.js : accents, ligatures (œ, æ) et
+  // apostrophes typographiques (’ ‘ ʼ) sont neutralisés, pour que la recherche
+  // « l'arme » ou « coeur » trouve aussi « l’arme » et « cœur ».
   function normalize(s) {
-    return (s || "").toString().normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    return (s || "").toString()
+      .replace(/\u0153/g, "oe").replace(/\u0152/g, "OE")
+      .replace(/\u00e6/g, "ae").replace(/\u00c6/g, "AE")
+      .replace(/[\u2018\u2019\u02bc\u0060]/g, "'")
+      .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   }
   function el(tag, attrs, children) {
     const e = document.createElement(tag);
@@ -37,7 +44,19 @@
   }
   function compareFR(a, b) { return a.localeCompare(b, "fr", { sensitivity: "base" }); }
 
+  function filtresActifs() {
+    return state.nations.size + state.armes.size + state.restrictions.size +
+      state.genres.size + (state.search ? 1 : 0);
+  }
+  // Écoles prises en compte dans les compteurs des filtres : une école
+  // classifiée n'y figure pas (son arme, sa restriction… resteraient déductibles).
+  const ecolesPubliques = data.ecoles.filter(e => !e.redacted);
+
   function matchEcole(ecole) {
+    // École classifiée : jamais comparée à la recherche ni aux filtres (sinon
+    // taper son nom ou cocher son arme la ferait ressortir et la trahirait).
+    // Elle n'apparaît que dans la liste complète, sans aucun filtre actif.
+    if (ecole.redacted) return filtresActifs() === 0;
     if (state.nations.size > 0 && !ecole.nations.some(n => state.nations.has(n))) return false;
     if (state.armes.size > 0 && !(ecole.armes_categories || []).some(c => state.armes.has(c))) return false;
     if (state.restrictions.size > 0 && !state.restrictions.has(ecole.restriction_creation)) return false;
@@ -136,7 +155,7 @@
   }
 
   function updateActiveFilterCount() {
-    const total = state.nations.size + state.armes.size + state.restrictions.size + state.genres.size + (state.search ? 1 : 0);
+    const total = filtresActifs();
     const counter = document.getElementById("filters-active-count");
     if (total > 0) { counter.textContent = total; counter.hidden = false; } else counter.hidden = true;
   }
@@ -145,7 +164,7 @@
     const container = document.getElementById("filter-nations");
     if (!container) return;
     const counts = {};
-    for (const e of data.ecoles) for (const n of e.nations) counts[n] = (counts[n] || 0) + 1;
+    for (const e of ecolesPubliques) for (const n of e.nations) counts[n] = (counts[n] || 0) + 1;
     const nations = (data._meta && data._meta.nations_uniques) || Object.keys(counts).sort(compareFR);
     for (const n of nations) {
       const cb = el("input", {
@@ -165,7 +184,8 @@
   function buildArmesFilter() {
     const container = document.getElementById("filter-armes");
     if (!container) return;
-    const counts = (data._meta && data._meta.repartition_armes) || {};
+    const counts = {};
+    for (const e of ecolesPubliques) for (const c of (e.armes_categories || [])) counts[c] = (counts[c] || 0) + 1;
     const order = Object.keys(counts).sort(compareFR);
     for (const cat of order) {
       const count = counts[cat] || 0;
@@ -188,7 +208,7 @@
     const container = document.getElementById("filter-restrictions");
     if (!container) return;
     const counts = {};
-    for (const e of data.ecoles) counts[e.restriction_creation] = (counts[e.restriction_creation] || 0) + 1;
+    for (const e of ecolesPubliques) counts[e.restriction_creation] = (counts[e.restriction_creation] || 0) + 1;
     for (const r of Object.keys(RESTRICTION_LABELS)) {
       if (!counts[r]) continue;
       const cb = el("input", {
@@ -209,7 +229,7 @@
     const container = document.getElementById("filter-genres");
     if (!container) return;
     const counts = {};
-    for (const e of data.ecoles) if (e.genre_restriction) counts[e.genre_restriction] = (counts[e.genre_restriction] || 0) + 1;
+    for (const e of ecolesPubliques) if (e.genre_restriction) counts[e.genre_restriction] = (counts[e.genre_restriction] || 0) + 1;
     if (Object.keys(counts).length === 0) { container.parentElement.style.display = "none"; return; }
     for (const g of Object.keys(GENRE_LABELS)) {
       if (!counts[g]) continue;
