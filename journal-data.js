@@ -14,7 +14,7 @@ window.JOURNAL_DB = {
         "name": "Amadeo et Rocío Sandoval",
         "type": "Allié",
         "title": "Roi",
-        "image": "journal-images/a116fdb5-0992-45ea-b4b5-cf59067bd587.png",
+        "image": "journal-images/a116fdb5-0992-45ea-b4b5-cf59067bd587.jpg",
         "aliases": [],
         "etiquettes": [],
         "description": "<p>Historiquement, le monarque a toujours été le Grande le plus\nfaible de Castille. Responsable de l’équilibre des forces entre les Grandes,\nqui contrôlent bien plus de terres, de ressources et de forces militaires que\nlui, le Roi menait une vie frustrante et stressante. À mesure que l\n’Inquisition centralisa le pouvoir derrière son trône de pacotille, l’influence\napparente du Roi ne cessa de grandir. Mais évidemment, le véritable pouvoir\nreste entre les mains d’El Concilio de la Razon. Le Roi souffre désormais d ’un\nnouveau type d ’impuissance. </p><p>Étant donnée cette situation délicate, lorsque la reine Almudena\nSandoval tomba enceinte du roi Salvador Aldana en 1652, tous deux dissimulèrent\nle fait qu’elle attendait deux enfants : un garçon, Amadeo, et une fille,\nRocío. La ressemblance des jumeaux empêcha quiconque de les différencier, en\ndehors du cercle royal de San Cristóbal, que même l’Inquisition ne pouvait\natteindre. Le Roi et la Reine savaient que l ’enfant qui hériterait du trône\nferait l ’objet d ’une surveillance et d ’une manipulation constantes. Ils avaient\nbesoin d ’un moyen subtil d ’échapper à El Concilio et à ses espions pour leur\npermettre de découvrir le monde au-delà de leur trône... Et pour vivre dans la\nvérité, la passion ou la liberté.</p><p>Amadeo et sa sœur Rocío partagent la même identité (ils utilisent\nle nom et le sexe d ’Amadeo) depuis bien avant le décès de leur père et le\ndépart de leur mère pour le ducado de Aldana visant à échapper en partie à la\nsurveillance de Verdugo. L ’un des jumeaux siégeait sur le trône, feignant une\nincompétence puérile, tandis que l ’autre se lançait dans de petites aventures dans\nla capitale et ses alentours, afin de découvrir ce qui se passait en Castille\net d ’acquérir une expérience de la vie. Ils partageaient ensuite les\névénements de la journée au cours de la nuit, avant d ’échanger leurs identités\nle lendemain. </p><p>Mais un problème survint. Peut-être l ’Inquisition eut-elle des\nsoupçons lorsque le Roi prit juste assez de décisions judicieuses pour empêcher\nla Montaigne d ’envahir la Castille. Il y a un an, El Concilio déplaça de force\nle roi Amadeo Sandoval dans la Cité vaticine pour sa propre sécurité ainsi que\npour repousser les forces hérétiques en Castille. Rocío, sa sœur bien aimée,\nson lien vital et la clé pour faire tomber le masque de l’Inquisition, ne put\nle suivre.</p>",
@@ -63,7 +63,7 @@ window.JOURNAL_DB = {
         "name": "Don Felipe",
         "type": "Joueur",
         "title": "Baron",
-        "image": "journal-images/a0deb92b-b0d9-4b33-89e8-e78f0e6dd59c.png",
+        "image": "journal-images/a0deb92b-b0d9-4b33-89e8-e78f0e6dd59c.jpg",
         "aliases": [],
         "etiquettes": [
           "Sorcier"
@@ -83,7 +83,7 @@ window.JOURNAL_DB = {
         "sexe": "Homme",
         "pronoms": "",
         "statut": "Vivant",
-        "thumb": "journal-images/img-mrawmlti-0.png"
+        "thumb": "journal-images/img-mrawmlti-0.jpg"
       },
       {
         "id": "per-8723910",
@@ -144,7 +144,7 @@ window.JOURNAL_DB = {
         "name": "Emilia Capodegra",
         "type": "Scélérat",
         "title": "Capitaine de l'Inquisition",
-        "image": "journal-images/a0b87aa3-58c2-4ca4-8407-f7e83732cdfb.png",
+        "image": "journal-images/a0b87aa3-58c2-4ca4-8407-f7e83732cdfb.jpg",
         "aliases": [],
         "etiquettes": [],
         "description": "",
@@ -160,7 +160,7 @@ window.JOURNAL_DB = {
         "sexe": "Femme",
         "pronoms": "",
         "statut": "Vivant",
-        "thumb": "journal-images/img-mrawyowd-0.png",
+        "thumb": "journal-images/img-mrawyowd-0.jpg",
         "entrees": [
           {
             "id": "ent-k1107031",
@@ -193,7 +193,7 @@ window.JOURNAL_DB = {
         "name": "Ingrid",
         "type": "Joueur",
         "title": "",
-        "image": "journal-images/a0e6bc0c-10a3-4c8b-9093-dd9799801a35.png",
+        "image": "journal-images/a0e6bc0c-10a3-4c8b-9093-dd9799801a35.jpg",
         "aliases": [],
         "etiquettes": [],
         "description": "",
@@ -209,7 +209,7 @@ window.JOURNAL_DB = {
         "sexe": "Femme",
         "pronoms": "",
         "statut": "Vivant",
-        "thumb": "journal-images/img-mraxelaf-0.png"
+        "thumb": "journal-images/img-mraxelaf-0.jpg"
       },
       {
         "id": "per-8743715",
@@ -218,7 +218,7 @@ window.JOURNAL_DB = {
         "name": "Lü Ji",
         "type": "Joueur",
         "title": "",
-        "image": "journal-images/a0e6b538-4881-4c96-b7ab-28fd5814b270.png",
+        "image": "journal-images/a0e6b538-4881-4c96-b7ab-28fd5814b270.jpg",
         "aliases": [],
         "etiquettes": [],
         "description": "",
@@ -236,7 +236,7 @@ window.JOURNAL_DB = {
         "sexe": "Femme",
         "pronoms": "",
         "statut": "Vivant",
-        "thumb": "journal-images/img-mrauxjyt-0.png",
+        "thumb": "journal-images/img-mrauxjyt-0.jpg",
         "entrees": [
           {
             "id": "ent-k1111407",
@@ -293,7 +293,7 @@ window.JOURNAL_DB = {
         "name": "Mendoza",
         "type": "Joueur",
         "title": "",
-        "image": "journal-images/a0e6b70b-7195-4030-aea0-910f199111f6.png",
+        "image": "journal-images/a0e6b70b-7195-4030-aea0-910f199111f6.jpg",
         "aliases": [],
         "etiquettes": [],
         "description": "",
@@ -309,7 +309,7 @@ window.JOURNAL_DB = {
         "sexe": "",
         "pronoms": "",
         "statut": "Vivant",
-        "thumb": "journal-images/img-mraup9w5-0.png"
+        "thumb": "journal-images/img-mraup9w5-0.jpg"
       },
       {
         "id": "per-8743193",
@@ -379,8 +379,8 @@ window.JOURNAL_DB = {
         "updated": "2026-07-07",
         "created": "2026-07-06",
         "author": "Guillaume",
-        "image": "journal-images/img-mr9ktaol-0.png",
-        "thumb": "journal-images/img-mravsnlc-0.png"
+        "image": "journal-images/img-mr9ktaol-0.jpg",
+        "thumb": "journal-images/img-mravsnlc-0.jpg"
       },
       {
         "id": "per-mupy675x",
@@ -402,8 +402,8 @@ window.JOURNAL_DB = {
         "updated": "2026-10-01",
         "created": "2026-10-01",
         "author": "Guillaume",
-        "image": "journal-images/img-mupy675y-0.png",
-        "thumb": "journal-images/img-mupy69n8-1.png"
+        "image": "journal-images/img-mupy675y-0.jpg",
+        "thumb": "journal-images/img-mupy69n8-1.jpg"
       }
     ],
     "lieux": [
@@ -414,7 +414,7 @@ window.JOURNAL_DB = {
         "name": "El Fuego Gentil",
         "type": "Taverne",
         "title": "",
-        "image": "journal-images/a0ea87e0-9912-4beb-bbaa-9d39943c1102.png",
+        "image": "journal-images/a0ea87e0-9912-4beb-bbaa-9d39943c1102.jpg",
         "aliases": [],
         "etiquettes": [],
         "description": "<p>Cette auberge était visiblement la propriété de <a class=\"j-link\" href=\"journal-article.html?r=personnages&amp;id=per-8743193\">Ochoa De Alcada</a>, qu'il a confié aux <a class=\"j-link\" href=\"journal-article.html?r=organisations&amp;id=org-8743698\">Aventuriers</a>.</p><p>Elle est située au nord de Tarago, en <a class=\"j-link\" href=\"journal-article.html?r=nations&amp;id=nat-8743332\">Castille</a>, à une centaine de kilomètres.</p><p>En raison de sa proximité avec les frontières de la Montaigne et l'Eisen contre qui la Castille a été en guerre ces dernières décennies, elle a été maintes fois saccagée et laissée à l'abandon depuis des années.</p>",
@@ -442,7 +442,7 @@ window.JOURNAL_DB = {
         "name": "San Felipe",
         "type": "Ville",
         "title": "",
-        "image": "journal-images/a0debe28-2e70-4c2f-a194-b336223b7e7e.png",
+        "image": "journal-images/a0debe28-2e70-4c2f-a194-b336223b7e7e.jpg",
         "aliases": [],
         "etiquettes": [],
         "description": "<p>Capitale de la région de Gallego. C'est le seul endroit de Castille où l'on peut voir un noble allumer une pipe avec son doigt sans être arrêté. L'Inquisition y est inexistante, chassée par la population locale farouchement loyale à ses \"Vrais Rois\".</p>",
@@ -670,7 +670,7 @@ window.JOURNAL_DB = {
         "name": "Société des Explorateurs",
         "type": "Société Secrète",
         "title": "",
-        "image": "journal-images/a0e69230-4b7d-4466-a4a5-77ff40c9b562.png",
+        "image": "journal-images/a0e69230-4b7d-4466-a4a5-77ff40c9b562.jpg",
         "aliases": [],
         "etiquettes": [],
         "description": "<p>La Société des Explorateurs est probablement la moins\nsecrète de toutes les sociétés théanes. Par le passé, elle est même allée\njusqu’à promouvoir publiquement ses activités, invitant toute personne qui\ndésirait étudier ou explorer des ruines syrneth à la contacter. Il n’est donc\npas surprenant de constater que certains Explorateurs estiment qu’ils ont un\nmonopole sur les secrets de cette civilisation disparue, quand ils ne pensent\npas simplement en être propriétaire. </p><p>Si l’existence de la Société des Explorateurs est un secret\nde polichinelle, elle n’a cependant plus pignon sur rue. Depuis que l’Église\nvaticine l’a condamnée, elle doit faire profil bas et se cacher des agents de l’Inquisition.\n</p><p>La Société des Explorateurs est scindée en trois branches :\nles Conservateurs, les Érudits et les Prospecteurs. <br>Les Conservateurs, qui\ncataloguent et entretiennent tout le savoir de la Société tout en analysant la\nsociété et la culture syrneth, sont au sommet de la hiérarchie.<br>\nEn dessous se trouvent les Érudits, qui étudient les artefacts et technologies\nsyrneth, et conduisent des expériences avec. Enfin, à la base de la pyramide,\non trouve les Prospecteurs, qui localisent les ruines, les mettent au jour, les\ncartographient, les documentent et y découvrent des artefacts.<br>\nLes Prospecteurs sont les plus nombreux, et ceux que l’on rencontre le plus\nsouvent car ils voyagent de par le monde entier.<br>\nLes Conservateurs passent quant à eux le plus clair de leur temps dans les\nruines—une fois que les Prospecteurs y ont terminé leur travail— pour étudier\nen personne les cités, habitations et gravures. À l’inverse, les Érudits ont\ntendance à rester confinés dans leurs études, où ils cherchent à percer à jour\nles secrets syrneth ; ils forment le groupe le plus discret, travaillant dans\nl’isolement pour comprendre les mystères des artefacts syrneth.</p>",
@@ -748,7 +748,7 @@ window.JOURNAL_DB = {
         "name": "Dievaï",
         "type": "Démon",
         "title": "",
-        "image": "journal-images/a0dec282-d1a3-45bf-addc-e7c0e8e7d537.png",
+        "image": "journal-images/a0dec282-d1a3-45bf-addc-e7c0e8e7d537.jpg",
         "aliases": [],
         "etiquettes": [],
         "description": "<p>L’art du Sanderis (ce qui signifie littéralement « marché »)\nest une tradition magique puissante en Sarmatia. Un pratiquant du Sanderis se\nnomme un losejas (au pluriel : losejai). La pratique du Sanderis consiste à se\nlier à une puissante créature surnaturelle connue sous le nom de dievas (au\npluriel : dievai), scellant avec elle un accord aussi conséquent que\ncontraignant. Le but du losejas est d’apprendre le vrai nom entier du dievas\nafin de le détruire, tandis que le but du dievas est de faire du losejas un\nScélérat. Tous deux s’engagent sur la voie de la destruction mutuelle, et seul\nl’un d’eux l’emportera.</p><p>Tout losejas possède un démon personnel, un dievas, qui voit\net entend tout ce que le losejas perçoit… et bien souvent, ce que le losejas ne\nperçoit pas également. Le dievas est parfaitement conscient de l’environnement\ndu losejas, ce qui ne veut pas pour autant dire qu’il peut lire les pensées du\nlosejas ou ressentir ses émotions. Chaque dievas a le même objectif : invalider\nson contrat en corrompant son losejas de façon à regagner sa liberté, et\npouvoir ainsi sceller un nouveau contrat avec quelqu’un qui ne sera pas autant\nau courant des règles ; quelqu’un qu’il sera possible de manipuler et\nd’utiliser. Chaque Marché que le dievas contracte vise à accomplir cet\nobjectif, et chaque accord qu’il arrache à son losejas vise à nourrir ce\ndessein.</p><p>Un losejas ressent son contrat avec son dievas comme un\nfardeau. Il ne s’agit pas d’un partenaire, mais d’un geôlier. La relation entre\ndievas et losejas est fondée sur la destruction mutuelle, et les deux parties\nen sont conscientes. Toutefois, leur existence ne se limite pas qu’à cette relation,\nchacun ayant d’autres objectifs à accomplir. Un losejas Héroïque s’efforcera de\ntenir en bride son dievas et de s’assurer qu’il ne cause ni désordre, ni\ndestruction, ni souffrance. Cependant, un dievas détient une puissance indéniable,\net il peut arriver qu’il devienne nécessaire de littéralement faire un pacte\navec son diable. </p>",
@@ -2355,7 +2355,7 @@ window.JOURNAL_DB = {
       "date": "2025-12-30"
     }
   ],
-  "rev": 1795542850504,
+  "rev": 1797110222535,
   "xp": {
     "persos": [
       {
